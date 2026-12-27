@@ -1,6 +1,0 @@
-{
-  "name":"beka-microfinance-services","version":"1.0.0","private":true,
-  "scripts":{"dev":"next dev","build":"next build","start":"next start","lint":"eslint .","db:migrate":"tsx scripts/migrate.ts","db:check":"tsx scripts/check-db.ts"},
-  "dependencies":{"@neon/auth":"latest","@neon/config":"latest","@neondatabase/serverless":"latest","drizzle-orm":"latest","file-type":"latest","files-sdk":"latest","@aws-sdk/client-s3":"latest","lucide-react":"latest","next":"latest","react":"latest","react-dom":"latest","zod":"latest"},
-  "devDependencies":{"@types/node":"latest","@types/react":"latest","@types/react-dom":"latest","drizzle-kit":"latest","eslint":"latest","eslint-config-next":"latest","tsx":"latest","typescript":"latest"}
-}
