@@ -1,15 +1,18 @@
-name: Build
-on: {push: {branches: [main]}, pull_request: {branches: [main]}}
+name: Spring Boot Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: npm install
-      - run: npm run build
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-          NEON_AUTH_BASE_URL: https://example.neon.tech/auth
-          NEON_AUTH_COOKIE_SECRET: ci-only-not-a-real-secret-ci-only-not-a-real-secret
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        run: mvn -B clean verify
