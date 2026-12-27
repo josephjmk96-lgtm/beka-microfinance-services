@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: beka-microfinance-services
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: BEKA_OWNER_USERNAME
+        sync: false
+      - key: BEKA_OWNER_PASSWORD
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: NEON_STORAGE_BUCKET
+        value: files
