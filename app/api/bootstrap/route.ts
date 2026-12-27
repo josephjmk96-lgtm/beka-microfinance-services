@@ -1,1 +1,0 @@
-import{NextResponse}from"next/server";import{currentOwner}from"@/lib/auth/owner";export async function POST(){const u=await currentOwner();return u?NextResponse.json({ok:true}):NextResponse.json({error:"Owner already exists or access denied"},{status:403});}
