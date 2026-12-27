@@ -9,3 +9,8 @@ dist
 .DS_Store
 coverage
 *.log
+
+target/
+.idea/
+.vscode/
+*.iml
