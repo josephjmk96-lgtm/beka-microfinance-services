@@ -1,0 +1,7 @@
+package tz.beka.web;
+import java.util.UUID;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Controller;import org.springframework.ui.Model;import org.springframework.web.bind.annotation.*;import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/guarantors") public class GuarantorController{
+ private final JdbcTemplate db;public GuarantorController(JdbcTemplate db){this.db=db;}
+ @GetMapping public String list(Model m){m.addAttribute("guarantors",db.queryForList("SELECT g.*,b.full_name AS borrower_name,b.borrower_id FROM guarantors g JOIN borrowers b ON b.id=g.borrower_id ORDER BY g.id DESC"));m.addAttribute("borrowers",db.queryForList("SELECT id,borrower_id,full_name FROM borrowers ORDER BY full_name"));return "guarantors";}
+ @PostMapping public String add(@RequestParam long borrowerId,@RequestParam String fullName,@RequestParam String phone,@RequestParam(required=false) String nationalId,@RequestParam(required=false) String relationship,@RequestParam(required=false) String address,RedirectAttributes f){String id="GUA-"+UUID.randomUUID().toString().substring(0,8).toUpperCase();db.update("INSERT INTO guarantors(guarantor_id,borrower_id,full_name,phone,national_id,relationship,address) VALUES(?,?,?,?,?,?,?)",id,borrowerId,fullName.trim(),phone.trim(),nationalId,relationship,address);f.addFlashAttribute("success","Guarantor saved.");return "redirect:/guarantors";}
+}
