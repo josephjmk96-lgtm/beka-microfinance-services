@@ -1,0 +1,36 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: beka-microfinance-services
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/beka}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 8
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+beka:
+  owner:
+    username: ${BEKA_OWNER_USERNAME:owner}
+    password: ${BEKA_OWNER_PASSWORD:}
+  storage:
+    bucket: ${NEON_STORAGE_BUCKET:files}
+    endpoint: ${AWS_ENDPOINT_URL_S3:}
+    region: ${AWS_REGION:us-east-2}
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
