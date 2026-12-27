@@ -9,7 +9,7 @@ import software.amazon.awssdk.core.sync.RequestBody;import software.amazon.awssd
  @PostMapping public String upload(@RequestParam String documentType,@RequestParam(required=false) Long borrowerId,@RequestParam(required=false) Long guarantorId,@RequestParam(required=false) Long collateralId,@RequestParam MultipartFile file,RedirectAttributes f)throws Exception{
   if(s3==null)throw new IllegalStateException("Neon private storage is not configured.");
   if(file.isEmpty()||file.getSize()>5*1024*1024){f.addFlashAttribute("error","Choose an image up to 5 MB.");return "redirect:/documents";}
-  String mime=tika.detect(file.getInputStream());if(!Set.of("image/jpeg","image/png","image/webp").contains(mime)){f.addFlashAttribute("error","Only genuine JPEG, PNG or WebP images are accepted.");return "redirect:/documents";}
+  String mime;try(InputStream sniff=file.getInputStream()){mime=tika.detect(sniff);}if(!Set.of("image/jpeg","image/png","image/webp").contains(mime)){f.addFlashAttribute("error","Only genuine JPEG, PNG or WebP images are accepted.");return "redirect:/documents";}
   if(!Set.of("BORROWER_PASSPORT","BORROWER_FULL_PHOTO","GUARANTOR_PASSPORT","GUARANTOR_FULL_PHOTO","COLLATERAL_PHOTO").contains(documentType)){f.addFlashAttribute("error","Invalid image category.");return "redirect:/documents";}
   if(documentType.startsWith("BORROWER_")&&(borrowerId==null||db.queryForObject("SELECT count(*) FROM borrowers WHERE id=?",Integer.class,borrowerId)==0)){f.addFlashAttribute("error","Select a valid borrower.");return "redirect:/documents";}
   if(documentType.startsWith("GUARANTOR_")&&(guarantorId==null||db.queryForObject("SELECT count(*) FROM guarantors WHERE id=?",Integer.class,guarantorId)==0)){f.addFlashAttribute("error","Select a valid guarantor.");return "redirect:/documents";}
@@ -17,7 +17,7 @@ import software.amazon.awssdk.core.sync.RequestBody;import software.amazon.awssd
   String owner=documentType.startsWith("GUARANTOR_")?"guarantor-"+guarantorId:documentType.equals("COLLATERAL_PHOTO")?"collateral-"+collateralId:"borrower-"+borrowerId;
   String key="private/"+owner+"/"+documentType.toLowerCase()+"/"+UUID.randomUUID();
   try(InputStream in=file.getInputStream()){s3.putObject(PutObjectRequest.builder().bucket(bucket).key(key).contentType(mime).build(),RequestBody.fromInputStream(in,file.getSize()));}
-  db.update("INSERT INTO documents(document_type,borrower_id,guarantor_id,collateral_id,object_key,original_name,mime_type,size_bytes) VALUES(?,?,?,?,?,?,?,?)",documentType,borrowerId,guarantorId,collateralId,key,StringUtils.cleanPath(file.getOriginalFilename()),mime,file.getSize());
+  db.update("INSERT INTO documents(document_type,borrower_id,guarantor_id,collateral_id,object_key,original_name,mime_type,size_bytes) VALUES(?,?,?,?,?,?,?,?)",documentType,borrowerId,guarantorId,collateralId,key,StringUtils.cleanPath(file.getOriginalFilename()==null?"upload":file.getOriginalFilename()),mime,file.getSize());
   f.addFlashAttribute("success","Private image uploaded and linked to its person or asset.");return "redirect:/documents";
  }
  @GetMapping("/{id}/view") public ResponseEntity<byte[]> view(@PathVariable long id)throws Exception{
