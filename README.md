@@ -1,44 +1,55 @@
 # Beka Microfinance Services
+Java 21 / Spring Boot 3 single-owner microfinance management application.
 
-A private-owner microfinance management application built with Next.js, Neon Lakebase Postgres, Neon Managed Auth, and private Neon Object Storage.
+## Access model
+- One owner account only. No borrower, employee or public sign-up accounts.
+- Credentials are injected using `BEKA_OWNER_USERNAME` and `BEKA_OWNER_PASSWORD`.
+- Password must be at least 12 characters. Never commit secrets.
+- Spring Security protects all management routes; CSRF protection is enabled for forms.
 
-## Features
-- Borrower and guarantor records with unique IDs
-- Individual and group loans, approval/disbursement status, interest and repayment tracking
-- Collateral records and borrower/guarantor photo categories
-- Private image storage with server-side file signature and size validation
-- Owner-only access, audit trail, dashboard summaries and reports
+## Modules currently implemented
+- Owner login and dashboard
+- Borrower registration and search
+- Guarantor registration linked to a borrower
+- Loan application, interest calculation and status updates
+- Repayment recording with receipt numbers
+- Private image upload and view routes for borrower/guarantor photos and collateral images
+- Portfolio summary reports and audit log records for key operations
 
-## Stack
-- Next.js App Router / TypeScript
-- Neon Managed Better Auth
-- Neon Postgres with Drizzle ORM
-- Neon private Object Storage (S3-compatible)
-- Zod validation
+## Technology
+Java 21, Spring Boot 3.4, Spring MVC, Thymeleaf, Spring Security, JDBC, PostgreSQL on Neon, Neon private Object Storage through S3-compatible AWS SDK, Apache Tika image validation.
 
-## Local setup
-1. Install Node.js 20.9+.
-2. Install dependencies: `npm install`.
-3. Install Neon CLI: `npm i -g neon@latest` (or use `npx neon@latest`).
-4. Link the supplied Neon project:
-   `neon init -y --org-id org-aged-darkness-45385452 --project-id round-surf-04032109 --branch production --services postgres,object-storage`
-5. Ensure the production branch has Neon Auth enabled (it has been enabled for this project) and the private `files` bucket exists.
-6. Run `neon deploy` to reconcile `neon.ts` and pull environment variables.
-7. Generate a cookie secret: `openssl rand -base64 32`; set it as `NEON_AUTH_COOKIE_SECRET` in `.env.local`.
-8. Apply database schema: `npm run db:migrate`.
-9. Start locally: `npm run dev`.
+## Environment variables
+Set these in your hosting provider (never in GitHub):
+```bash
+SPRING_DATASOURCE_URL='jdbc:postgresql://YOUR-NEON-HOST/neondb?sslmode=require&currentSchema=beka_app'
+SPRING_DATASOURCE_USERNAME='YOUR_DB_ROLE'
+SPRING_DATASOURCE_PASSWORD='YOUR_DB_PASSWORD'
+BEKA_OWNER_USERNAME='owner'
+BEKA_OWNER_PASSWORD='a-unique-strong-password-at-least-12-chars'
+AWS_ENDPOINT_URL_S3='YOUR_NEON_S3_ENDPOINT'
+AWS_REGION='YOUR_NEON_REGION'
+AWS_ACCESS_KEY_ID='YOUR_NEON_STORAGE_ACCESS_KEY'
+AWS_SECRET_ACCESS_KEY='YOUR_NEON_STORAGE_SECRET'
+NEON_STORAGE_BUCKET='files'
+```
+The Neon bucket named `files` must stay **private**. Files are stored in private object storage, never in GitHub or a public folder. The `beka_app` Postgres schema isolates this Spring Boot application from earlier prototype tables.
 
-Required environment variables are documented in `.env.example`. Never commit `.env.local`, access keys, customer photos, identity documents, or database dumps.
+## Run locally
+Install JDK 21 and Maven, configure the environment variables above, then:
+```bash
+mvn spring-boot:run
+```
+Open http://localhost:8080 and sign in using the owner credentials.
 
-## First owner account
-Open `/auth/sign-up` and register the first account. The application atomically grants OWNER access only to the first registered account. Subsequent signups are rejected from the business application. Disable public signups in Neon Auth after the first owner is created.
+## Build and test
+```bash
+mvn -B clean verify
+```
 
-## Security notes
-- Every business API checks the authenticated session and owner profile.
-- Uploaded files are accepted only after file-signature detection (JPEG, PNG, WebP), size validation (5 MB), and category/record association checks.
-- Objects are stored in the private `files` bucket. Download links are short-lived and are only issued after an owner authorization check.
-- GitHub stores application source code only.
-- Configure custom SMTP and a production hosting domain before live customer onboarding.
-
-## Build
-`npm run build`
+## Production checklist
+- Deploy behind HTTPS.
+- Use a unique owner password and rotate it if exposed.
+- Keep database and object-storage credentials in host secrets only.
+- Configure backups, retention and owner account recovery.
+- Validate interest, fee, penalty, receipt and accounting rules before handling real money. This is an initial working foundation, not a certified accounting or regulatory package.
