@@ -1,0 +1,7 @@
+package tz.beka.web;
+import java.math.BigDecimal;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Controller;import org.springframework.ui.Model;import org.springframework.web.bind.annotation.*;import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/collaterals") public class CollateralController{
+ private final JdbcTemplate db;public CollateralController(JdbcTemplate db){this.db=db;}
+ @GetMapping public String list(Model m){m.addAttribute("items",db.queryForList("SELECT c.*,b.full_name AS borrower_name,b.borrower_id,l.loan_number FROM collaterals c JOIN borrowers b ON b.id=c.borrower_id LEFT JOIN loans l ON l.id=c.loan_id ORDER BY c.id DESC"));m.addAttribute("borrowers",db.queryForList("SELECT id,borrower_id,full_name FROM borrowers ORDER BY full_name"));m.addAttribute("loans",db.queryForList("SELECT id,loan_number FROM loans ORDER BY id DESC"));return "collaterals";}
+ @PostMapping public String add(@RequestParam long borrowerId,@RequestParam(required=false) Long loanId,@RequestParam String description,@RequestParam(required=false) BigDecimal estimatedValue,@RequestParam(required=false) String serialNumber,RedirectAttributes f){db.update("INSERT INTO collaterals(borrower_id,loan_id,description,estimated_value,serial_number) VALUES(?,?,?,?,?)",borrowerId,loanId,description,estimatedValue,serialNumber);f.addFlashAttribute("success","Collateral registered.");return "redirect:/collaterals";}
+}
