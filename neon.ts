@@ -1,8 +1,2 @@
 import { defineConfig } from "@neon/config/v1";
-
-export default defineConfig({
-  auth: true,
-  buckets: {
-    files: { access: "private" },
-  },
-});
+export default defineConfig({ buckets: { files: { access: "private" } } });
