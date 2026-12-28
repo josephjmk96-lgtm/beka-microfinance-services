@@ -1,5 +1,5 @@
 server:
-  port: ${PORT:8080}
+  port: ${PORT:80}
 spring:
   application:
     name: beka-microfinance-services
@@ -8,7 +8,7 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     hikari:
-      maximum-pool-size: 8
+      maximum-pool-size: 2
   sql:
     init:
       mode: always
